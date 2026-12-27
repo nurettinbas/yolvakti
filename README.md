@@ -70,7 +70,8 @@ Bu dosya `.gitignore` kapsamındadır, depoya girmez.
 | `YolvaktiWidget/` | Widget; ağa çıkmaz, son ölçümü gösterir |
 | `YolvaktiCore/` | Ölçüm, zamanlama ve uyarı kuralı |
 | `Config/` | Info.plist ve izin dosyaları |
-| `Tools/` | Simge üretici |
+| `Tools/` | Logo ve simge üretici: `swift Tools/MakeIcons.swift` |
+| `docs/logo/` | iOS simgesi (1024 px) ve GitHub önizleme görseli |
 
 `YolvaktiCore` içinde Google Routes desteği de bulunur, ama uygulamada kapalıdır. Açacaksanız API anahtarını koda ya da uygulama paketine koymayın.
 

@@ -65,7 +65,7 @@ struct WidgetView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 VStack(spacing: 8) {
-                    Image(systemName: "mappin.and.ellipse").font(.title2)
+                    Image("Logo")
                     Text("Henüz ölçüm yok").font(.caption)
                 }
                 .foregroundStyle(.secondary)

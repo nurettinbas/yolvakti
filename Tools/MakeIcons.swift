@@ -1,70 +1,203 @@
-// Kullanım: swift Tools/MakeIcons.swift Yolvakti/Assets.xcassets
+// Logonun tek kaynağı. Bütün simgeleri üretir; proje klasöründe: swift Tools/MakeIcons.swift
 import AppKit
 
-let catalog = URL(fileURLWithPath: CommandLine.arguments[1])
+let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
 
-func render(_ pixels: Int, to url: URL, draw: (CGContext) -> Void) throws {
-    let context = CGContext(data: nil, width: pixels, height: pixels, bitsPerComponent: 8, bytesPerRow: 0,
-                            space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
-    draw(context)
-    try NSBitmapImageRep(cgImage: context.makeImage()!).representation(using: .png, properties: [:])!.write(to: url)
+func color(_ hex: Int, _ alpha: CGFloat = 1) -> CGColor {
+    CGColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: alpha)
 }
 
-/// Başı (cx, cy) merkezli, ucu aşağıda konum iğnesi.
-func pin(cx: CGFloat, cy: CGFloat, r: CGFloat, tip: CGFloat) -> CGPath {
-    let path = CGMutablePath()
-    let angle = asin(r / (cy - tip))
-    path.addArc(center: CGPoint(x: cx, y: cy), radius: r, startAngle: -angle, endAngle: .pi + angle, clockwise: false)
-    path.addLine(to: CGPoint(x: cx, y: tip))
-    path.closeSubpath()
-    return path
+func gradient(_ colors: [CGColor]) -> CGGradient { CGGradient(colorsSpace: sRGB, colors: colors as CFArray, locations: nil)! }
+
+let white = [color(0xFFFFFF), color(0xD5DEEE)]
+let navy = [color(0x17386F), color(0x0A1C42)]
+
+// MARK: Logo (1024 × 1024 alan, y yukarı)
+
+/// Çalar saat biçiminde konum iğnesi.
+struct Logo {
+    static let center = CGPoint(x: 512, y: 566)
+    var domeOffset: CGFloat = 250
+    var dialRadius: CGFloat = 158
+    var handScale: CGFloat = 0.95
+    var handWidth: CGFloat = 32
+    var hammerRadius: CGFloat = 34
+    var hammerStem: CGFloat = 24
+
+    static let regular = Logo()
+    /// 32 piksel ve altı: boşluklar açılır, çizgiler kalınlaşır.
+    static let small = Logo(domeOffset: 262, dialRadius: 160, handScale: 1, handWidth: 48, hammerRadius: 46, hammerStem: 40)
+    /// Menü çubuğu: kadran yok, kollar gövdeden kesilir.
+    static let glyph = Logo(domeOffset: 272, dialRadius: 0, handScale: 1.2, handWidth: 60, hammerRadius: 50, hammerStem: 48)
+
+    private func circle(_ center: CGPoint, _ r: CGFloat) -> CGPath {
+        CGPath(ellipseIn: CGRect(x: center.x - r, y: center.y - r, width: r * 2, height: r * 2), transform: nil)
+    }
+
+    private func stroke(_ path: CGPath, _ width: CGFloat) -> CGPath {
+        path.copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 4)
+    }
+
+    var pin: CGPath {
+        let c = Self.center, r: CGFloat = 222, tip: CGFloat = 188, angle = asin(r / (c.y - tip)), path = CGMutablePath()
+        path.addArc(center: c, radius: r, startAngle: -angle, endAngle: .pi + angle, clockwise: false)
+        path.addLine(to: CGPoint(x: c.x, y: tip))
+        path.closeSubpath()
+        return path
+    }
+
+    private func dome(_ degrees: CGFloat) -> CGPath {
+        let c = Self.center, path = CGMutablePath()
+        path.addArc(center: CGPoint(x: c.x, y: c.y + domeOffset), radius: 88, startAngle: 0, endAngle: .pi, clockwise: false)
+        path.closeSubpath()
+        var turn = CGAffineTransform(translationX: c.x, y: c.y).rotated(by: degrees * .pi / 180).translatedBy(x: -c.x, y: -c.y)
+        return path.union(stroke(path, 16)).copy(using: &turn)!
+    }
+
+    var bells: CGPath {
+        let c = Self.center, stem = CGMutablePath()
+        stem.move(to: CGPoint(x: c.x, y: c.y + 200))
+        stem.addLine(to: CGPoint(x: c.x, y: c.y + 262))
+        return dome(46).union(dome(-46)).union(stroke(stem, hammerStem)).union(circle(CGPoint(x: c.x, y: c.y + 274), hammerRadius))
+    }
+
+    var dial: CGPath { circle(Self.center, dialRadius) }
+
+    var hands: CGPath {
+        let c = Self.center, path = CGMutablePath()
+        path.move(to: CGPoint(x: c.x, y: c.y + 108 * handScale))
+        path.addLine(to: c)
+        path.addLine(to: CGPoint(x: c.x + 71 * handScale, y: c.y - 38 * handScale))
+        return stroke(path, handWidth)
+    }
 }
 
-func hands(_ c: CGContext, cx: CGFloat, cy: CGFloat, r: CGFloat, width: CGFloat) {
-    c.setLineWidth(width); c.setLineCap(.round); c.setLineJoin(.round)
-    c.move(to: CGPoint(x: cx, y: cy + r * 0.66))
-    c.addLine(to: CGPoint(x: cx, y: cy))
-    c.addLine(to: CGPoint(x: cx + r * 0.46, y: cy - r * 0.26))
-    c.strokePath()
+// MARK: Çizim
+
+func fill(_ c: CGContext, _ path: CGPath, _ colors: [CGColor], shadow: Bool = false) {
+    let box = path.boundingBox
+    if shadow {
+        c.saveGState()
+        c.setShadow(offset: CGSize(width: 0, height: -14 * c.ctm.d), blur: 34 * c.ctm.d, color: color(0x020817, 0.55))
+        c.addPath(path); c.setFillColor(colors.last!); c.fillPath()
+        c.restoreGState()
+    }
+    c.saveGState()
+    c.addPath(path); c.clip()
+    c.drawLinearGradient(gradient(colors), start: CGPoint(x: box.midX, y: box.maxY), end: CGPoint(x: box.midX, y: box.minY), options: [])
+    c.restoreGState()
 }
 
-func color(_ hex: Int) -> CGColor {
-    CGColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
+func drawBackground(_ c: CGContext) {
+    let edges: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+    c.drawLinearGradient(gradient([color(0x1D3B78), color(0x0C1F48), color(0x060F28)]), start: CGPoint(x: 300, y: 924), end: CGPoint(x: 720, y: 100), options: edges)
+    let light = CGPoint(x: 360, y: 900)
+    c.drawRadialGradient(gradient([color(0x6FA0FF, 0.28), color(0x6FA0FF, 0)]), startCenter: light, startRadius: 0, endCenter: light, endRadius: 620, options: [])
 }
 
-func appIcon(_ c: CGContext, _ pixels: Int) {
-    c.scaleBy(x: CGFloat(pixels) / 1024, y: CGFloat(pixels) / 1024)
-    c.addPath(CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil))
-    c.clip()
-    let gradient = CGGradient(colorsSpace: nil, colors: [color(0x1F4E96), color(0x0B1F45)] as CFArray, locations: [0, 1])!
-    c.drawLinearGradient(gradient, start: CGPoint(x: 512, y: 924), end: CGPoint(x: 512, y: 100), options: [])
-    c.setFillColor(color(0xFFFFFF))
-    c.addPath(pin(cx: 512, cy: 580, r: 230, tip: 205)); c.fillPath()
-    c.setFillColor(color(0x12305F))
-    c.fillEllipse(in: CGRect(x: 512 - 162, y: 580 - 162, width: 324, height: 324))
-    c.setStrokeColor(color(0xFFFFFF))
-    hands(c, cx: 512, cy: 580, r: 162, width: 34)
+func drawLogo(_ c: CGContext, _ logo: Logo, shadow: Bool) {
+    fill(c, logo.bells, white, shadow: shadow)
+    fill(c, logo.pin, white, shadow: shadow)
+    fill(c, logo.dial, navy)
+    fill(c, logo.hands, white)
 }
 
-func menuIcon(_ c: CGContext, _ pixels: Int) {
-    c.scaleBy(x: CGFloat(pixels) / 18, y: CGFloat(pixels) / 18)
-    c.addPath(pin(cx: 9, cy: 10.6, r: 6.2, tip: 1)); c.fillPath()
-    c.setBlendMode(.clear)
-    hands(c, cx: 9, cy: 10.6, r: 5.2, width: 1.5)
+func scaled(_ c: CGContext, _ factor: CGFloat, _ draw: () -> Void) {
+    c.saveGState()
+    c.translateBy(x: 512, y: 512); c.scaleBy(x: factor, y: factor); c.translateBy(x: -512, y: -531)
+    draw()
+    c.restoreGState()
 }
 
-func write(_ json: String, _ url: URL) throws { try json.write(to: url, atomically: true, encoding: .utf8) }
+/// macOS: kenar boşluklu, yuvarlatılmış kare.
+func drawMacIcon(_ c: CGContext, pixels: Int) {
+    let isSmall = pixels <= 32
+    let body = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil)
+    c.saveGState()
+    if !isSmall { c.setShadow(offset: CGSize(width: 0, height: -10 * c.ctm.d), blur: 24 * c.ctm.d, color: color(0, 0.35)) }
+    c.addPath(body); c.setFillColor(color(0x0A1A3C)); c.fillPath()
+    c.restoreGState()
+    c.saveGState()
+    c.addPath(body); c.clip()
+    drawBackground(c)
+    scaled(c, isSmall ? 1.08 : 1) { drawLogo(c, isSmall ? .small : .regular, shadow: !isSmall) }
+    if !isSmall {
+        let rim = CGPath(roundedRect: CGRect(x: 103, y: 103, width: 818, height: 818), cornerWidth: 182, cornerHeight: 182, transform: nil)
+        fill(c, rim.copy(strokingWithWidth: 5, lineCap: .butt, lineJoin: .round, miterLimit: 4), [color(0xFFFFFF, 0.42), color(0xFFFFFF, 0.03)])
+    }
+    c.restoreGState()
+}
+
+/// 16 piksel: piksele oturan zemin, kollar gövdeden kesilir.
+func drawTinyIcon(_ c: CGContext) {
+    c.saveGState()
+    c.addPath(CGPath(roundedRect: CGRect(x: 64, y: 64, width: 896, height: 896), cornerWidth: 200, cornerHeight: 200, transform: nil)); c.clip()
+    drawBackground(c)
+    scaled(c, 1.16) { fill(c, Logo.glyph.bells.union(Logo.glyph.pin).subtracting(Logo.glyph.hands), [color(0xFFFFFF), color(0xFFFFFF)]) }
+    c.restoreGState()
+}
+
+/// Tek renkli simge; rengini sistem verir.
+func drawGlyph(_ c: CGContext) {
+    scaled(c, 1.38) {
+        c.addPath(Logo.glyph.bells.union(Logo.glyph.pin).subtracting(Logo.glyph.hands))
+        c.setFillColor(color(0)); c.fillPath()
+    }
+}
+
+// MARK: Dosyalar
+
+func render(_ path: String, width: Int, height: Int? = nil, unit: CGFloat, opaque: Bool = false, _ draw: (CGContext) -> Void) throws {
+    let height = height ?? width
+    let alpha: CGImageAlphaInfo = opaque ? .noneSkipLast : .premultipliedLast
+    let c = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: sRGB, bitmapInfo: alpha.rawValue)!
+    c.scaleBy(x: unit, y: unit)
+    draw(c)
+    let url = URL(fileURLWithPath: path)
+    try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try NSBitmapImageRep(cgImage: c.makeImage()!).representation(using: .png, properties: [:])!.write(to: url)
+}
+
+func write(_ json: String, _ path: String) throws { try json.write(toFile: path, atomically: true, encoding: .utf8) }
 let info = #""info":{"author":"xcode","version":1}"#
 
-let app = catalog.appending(path: "AppIcon.appiconset"), menu = catalog.appending(path: "MenuBarIcon.imageset")
-for folder in [app, menu] { try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true) }
-try write("{\(info)}", catalog.appending(path: "Contents.json"))
+func glyphSet(_ folder: String, points: Int) throws {
+    for scale in [1, 2] {
+        try render("\(folder)/\(scale)x.png", width: points * scale, unit: CGFloat(points * scale) / 1024, drawGlyph)
+    }
+    try write(#"{"images":[{"idiom":"universal","scale":"1x","filename":"1x.png"},{"idiom":"universal","scale":"2x","filename":"2x.png"}],"properties":{"template-rendering-intent":"template"},\#(info)}"#, "\(folder)/Contents.json")
+}
 
-for pixels in [16, 32, 64, 128, 256, 512, 1024] { try render(pixels, to: app.appending(path: "\(pixels).png")) { appIcon($0, pixels) } }
+let app = "Yolvakti/Assets.xcassets", widget = "YolvaktiWidget/Assets.xcassets"
+for pixels in [16, 32, 64, 128, 256, 512, 1024] {
+    try render("\(app)/AppIcon.appiconset/\(pixels).png", width: pixels, unit: CGFloat(pixels) / 1024) { pixels == 16 ? drawTinyIcon($0) : drawMacIcon($0, pixels: pixels) }
+}
 let images = [16, 32, 128, 256, 512].flatMap { size in [1, 2].map { scale in
     #"{"idiom":"mac","size":"\#(size)x\#(size)","scale":"\#(scale)x","filename":"\#(size * scale).png"}"#
 } }
-try write("{\"images\":[\(images.joined(separator: ","))],\(info)}", app.appending(path: "Contents.json"))
+try write("{\"images\":[\(images.joined(separator: ","))],\(info)}", "\(app)/AppIcon.appiconset/Contents.json")
+try glyphSet("\(app)/MenuBarIcon.imageset", points: 18)
+try glyphSet("\(app)/Logo.imageset", points: 36)
+try glyphSet("\(widget)/Logo.imageset", points: 28)
+for catalog in [app, widget] { try write("{\(info)}", "\(catalog)/Contents.json") }
 
-for scale in [1, 2] { try render(18 * scale, to: menu.appending(path: "\(scale)x.png")) { menuIcon($0, 18 * scale) } }
-try write(#"{"images":[{"idiom":"universal","scale":"1x","filename":"1x.png"},{"idiom":"universal","scale":"2x","filename":"2x.png"}],"properties":{"template-rendering-intent":"template"},\#(info)}"#, menu.appending(path: "Contents.json"))
+// iOS ve mağaza: kenarları dolu, saydamlıksız; köşeleri sistem yuvarlar.
+try render("docs/logo/ios-1024.png", width: 1024, unit: 1, opaque: true) { c in
+    scaledBackground(c)
+    scaled(c, 1.16) { drawLogo(c, .regular, shadow: true) }
+}
+func scaledBackground(_ c: CGContext) {
+    c.saveGState()
+    c.translateBy(x: 512, y: 512); c.scaleBy(x: 1.25, y: 1.25); c.translateBy(x: -512, y: -512)
+    drawBackground(c)
+    c.restoreGState()
+}
+
+// GitHub bağlantı önizlemesi (Settings › Social preview).
+try render("docs/logo/github-onizleme.png", width: 1280, height: 640, unit: 1, opaque: true) { c in
+    c.saveGState(); c.scaleBy(x: 1.25, y: 1.25); drawBackground(c); c.restoreGState()
+    c.saveGState(); c.translateBy(x: 90, y: 65); c.scaleBy(x: 0.5, y: 0.5); scaled(c, 1.3) { drawLogo(c, .regular, shadow: true) }; c.restoreGState()
+    NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
+    ("Yolvakti" as NSString).draw(at: NSPoint(x: 610, y: 310), withAttributes: [.font: NSFont.systemFont(ofSize: 116, weight: .bold), .foregroundColor: NSColor.white])
+    ("Yol kısalınca haber verir." as NSString).draw(at: NSPoint(x: 616, y: 240), withAttributes: [.font: NSFont.systemFont(ofSize: 42, weight: .medium), .foregroundColor: NSColor(white: 1, alpha: 0.72)])
+}

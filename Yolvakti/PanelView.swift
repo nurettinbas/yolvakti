@@ -156,7 +156,7 @@ struct PanelView: View {
     private var welcome: some View {
         VStack(spacing: gap) {
             VStack(spacing: 10) {
-                Image(systemName: "mappin.and.ellipse").font(.system(size: 28)).foregroundStyle(.secondary)
+                Image("Logo").foregroundStyle(.secondary)
                 Text("Nereye gidiyorsunuz?").font(.system(size: 15, weight: .semibold))
                 Text("Hedefinizi seçin, yol kısalınca haber verelim.").font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
