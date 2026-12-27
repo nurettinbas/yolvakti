@@ -1,0 +1,13 @@
+// Varsayılan: hesap gerektirmeyen yerel imza. Uygulama çalışır, widget veri göstermez.
+// Kendi imzanız için Signing.local.xcconfig oluşturun (README).
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+DEVELOPMENT_TEAM =
+YOLVAKTI_BUNDLE_ID = com.nurettinbas.yolvakti
+
+// Uygulama ile widget'ın ortak veri alanı; ekip imzası ister.
+YOLVAKTI_GROUP_ID =
+YOLVAKTI_ENTITLEMENTS =
+
+// Kişisel ayarlar; .gitignore kapsamındadır.
+#include? "Signing.local.xcconfig"

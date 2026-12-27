@@ -1,0 +1,6 @@
+"%lld dk" = "%lld min";
+"Ev" = "Casa";
+"Son ölçüm %@ · Eşik %lld dk" = "Última: %@ · Umbral %lld min";
+"%@ · Eşik %lld dk" = "%@ · Umbral %lld min";
+"Henüz ölçüm yok" = "Aún sin datos";
+"Hedefinize güncel yol süresi." = "Tiempo actual hasta su destino.";

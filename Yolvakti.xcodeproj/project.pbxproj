@@ -1,0 +1,44 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		A10000000000000000000001 = {isa = XCBuildConfiguration; name = Debug; baseConfigurationReference = A1000000000000000000FF01; buildSettings = {SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; PROVISIONING_PROFILE_SPECIFIER = ""; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = YES; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; DEAD_CODE_STRIPPING = YES; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; ONLY_ACTIVE_ARCH = YES; ENABLE_TESTABILITY = YES; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; DEBUG_INFORMATION_FORMAT = dwarf; };};
+		A10000000000000000000002 = {isa = XCBuildConfiguration; name = Release; baseConfigurationReference = A1000000000000000000FF01; buildSettings = {SDKROOT = macosx; MACOSX_DEPLOYMENT_TARGET = 26.0; SWIFT_VERSION = 6.0; SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor; PROVISIONING_PROFILE_SPECIFIER = ""; ENABLE_HARDENED_RUNTIME = YES; GENERATE_INFOPLIST_FILE = YES; MARKETING_VERSION = 1.0; CURRENT_PROJECT_VERSION = 1; PRODUCT_NAME = "$(TARGET_NAME)"; ALWAYS_SEARCH_USER_PATHS = NO; CLANG_ENABLE_MODULES = YES; DEAD_CODE_STRIPPING = YES; SWIFT_COMPILATION_MODE = wholemodule; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; };};
+		A10000000000000000000003 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000001, A10000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		A10000000000000000000004 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "$(YOLVAKTI_BUNDLE_ID)"; INFOPLIST_FILE = "Config/App-Info.plist"; CODE_SIGN_ENTITLEMENTS = "Config/App$(YOLVAKTI_ENTITLEMENTS).entitlements"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks"; };};
+		A10000000000000000000005 = {isa = XCBuildConfiguration; name = Release; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "$(YOLVAKTI_BUNDLE_ID)"; INFOPLIST_FILE = "Config/App-Info.plist"; CODE_SIGN_ENTITLEMENTS = "Config/App$(YOLVAKTI_ENTITLEMENTS).entitlements"; ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon; INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.travel"; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks"; };};
+		A10000000000000000000006 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000004, A10000000000000000000005); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		A10000000000000000000007 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "$(YOLVAKTI_BUNDLE_ID).widget"; INFOPLIST_FILE = "Config/Widget-Info.plist"; INFOPLIST_KEY_CFBundleDisplayName = Yolvakti; CODE_SIGN_ENTITLEMENTS = "Config/Widget$(YOLVAKTI_ENTITLEMENTS).entitlements"; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; };};
+		A10000000000000000000008 = {isa = XCBuildConfiguration; name = Release; buildSettings = {PRODUCT_BUNDLE_IDENTIFIER = "$(YOLVAKTI_BUNDLE_ID).widget"; INFOPLIST_FILE = "Config/Widget-Info.plist"; INFOPLIST_KEY_CFBundleDisplayName = Yolvakti; CODE_SIGN_ENTITLEMENTS = "Config/Widget$(YOLVAKTI_ENTITLEMENTS).entitlements"; SKIP_INSTALL = YES; APPLICATION_EXTENSION_API_ONLY = YES; LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks"; };};
+		A10000000000000000000009 = {isa = XCConfigurationList; buildConfigurations = (A10000000000000000000007, A10000000000000000000008); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release;};
+		A1000000000000000000000A = {isa = XCLocalSwiftPackageReference; relativePath = YolvaktiCore;};
+		A1000000000000000000000B = {isa = XCSwiftPackageProductDependency; productName = YolvaktiCore;};
+		A1000000000000000000000C = {isa = PBXBuildFile; productRef = A1000000000000000000000B;};
+		A1000000000000000000000D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A1000000000000000000000C); runOnlyForDeploymentPostprocessing = 0;};
+		A1000000000000000000000E = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		A1000000000000000000000F = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		A10000000000000000000010 = {isa = XCSwiftPackageProductDependency; productName = YolvaktiCore;};
+		A10000000000000000000011 = {isa = PBXBuildFile; productRef = A10000000000000000000010;};
+		A10000000000000000000012 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000011); runOnlyForDeploymentPostprocessing = 0;};
+		A10000000000000000000013 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		A10000000000000000000014 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0;};
+		A10000000000000000000015 = {isa = PBXFileSystemSynchronizedRootGroup; path = Yolvakti; sourceTree = "<group>";};
+		A10000000000000000000016 = {isa = PBXFileSystemSynchronizedRootGroup; path = YolvaktiWidget; sourceTree = "<group>";};
+		A10000000000000000000017 = {isa = PBXFileSystemSynchronizedRootGroup; path = Config; sourceTree = "<group>";};
+		A10000000000000000000018 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Yolvakti.app; sourceTree = BUILT_PRODUCTS_DIR;};
+		A10000000000000000000019 = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = YolvaktiWidget.appex; sourceTree = BUILT_PRODUCTS_DIR;};
+		A1000000000000000000001A = {isa = PBXGroup; children = (A10000000000000000000018, A10000000000000000000019); name = Products; sourceTree = "<group>";};
+		A1000000000000000000001B = {isa = PBXGroup; children = (A1000000000000000000FF01, A10000000000000000000015, A10000000000000000000016, A10000000000000000000017, A1000000000000000000001A); sourceTree = "<group>";};
+		A1000000000000000000001C = {isa = PBXBuildFile; fileRef = A10000000000000000000019; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };};
+		A1000000000000000000001D = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (A1000000000000000000001C); name = "Embed Foundation Extensions"; runOnlyForDeploymentPostprocessing = 0;};
+		A10000000000000000000020 = {isa = PBXContainerItemProxy; containerPortal = A1000000000000000000001E; proxyType = 1; remoteGlobalIDString = A1000000000000000000001F; remoteInfo = YolvaktiWidget;};
+		A10000000000000000000021 = {isa = PBXTargetDependency; target = A1000000000000000000001F; targetProxy = A10000000000000000000020;};
+		A10000000000000000000022 = {isa = PBXNativeTarget; name = Yolvakti; productName = Yolvakti; productType = "com.apple.product-type.application"; productReference = A10000000000000000000018; buildConfigurationList = A10000000000000000000006; buildPhases = (A1000000000000000000000E, A1000000000000000000000D, A1000000000000000000000F, A1000000000000000000001D); buildRules = (); dependencies = (A10000000000000000000021); fileSystemSynchronizedGroups = (A10000000000000000000015); packageProductDependencies = (A1000000000000000000000B);};
+		A1000000000000000000001F = {isa = PBXNativeTarget; name = YolvaktiWidget; productName = YolvaktiWidget; productType = "com.apple.product-type.app-extension"; productReference = A10000000000000000000019; buildConfigurationList = A10000000000000000000009; buildPhases = (A10000000000000000000013, A10000000000000000000012, A10000000000000000000014); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (A10000000000000000000016); packageProductDependencies = (A10000000000000000000010);};
+		A1000000000000000000001E = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2700; }; buildConfigurationList = A10000000000000000000003; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, tr, de, es, Base); mainGroup = A1000000000000000000001B; packageReferences = (A1000000000000000000000A); preferredProjectObjectVersion = 77; productRefGroup = A1000000000000000000001A; projectDirPath = ""; projectRoot = ""; targets = (A10000000000000000000022, A1000000000000000000001F);};
+		A1000000000000000000FF01 = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>";};
+	};
+	rootObject = A1000000000000000000001E;
+}
