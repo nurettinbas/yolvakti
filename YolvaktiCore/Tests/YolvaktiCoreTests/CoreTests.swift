@@ -2,18 +2,18 @@ import Foundation
 import Testing
 @testable import YolvaktiCore
 
-private let calendar: Calendar = {
+let calendar: Calendar = {
     var calendar = Calendar(identifier: .gregorian)
     calendar.timeZone = TimeZone(identifier: "Europe/Istanbul")!
     return calendar
 }()
 
 /// 2026-12-28 is a Monday.
-private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
+func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
     calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
 }
 
-private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
+func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
     func reading(_ minutes: Int?) -> Reading { minutes.map { Reading(seconds: Double($0 * 60)) } ?? Reading(problem: "x") }
     return Snapshot(destinationName: "Home", thresholdMinutes: 35, measuredAt: .now, apple: reading(apple), google: reading(google))
 }

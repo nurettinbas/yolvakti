@@ -7,6 +7,10 @@
 <p align="center">A Mac menu bar app that tells you when your drive gets shorter.</p>
 
 <p align="center">
+  <a href="https://github.com/nurettinbas/yolvakti/actions/workflows/tests.yml"><img src="https://github.com/nurettinbas/yolvakti/actions/workflows/tests.yml/badge.svg?branch=main" alt="Test status"></a>
+</p>
+
+<p align="center">
   <img src="docs/panel.png" width="324" alt="Yolvakti panel: travel time, monitoring button and alert threshold">
   <img src="docs/settings.png" width="324" alt="Yolvakti settings: route, days and hours">
 </p>
@@ -84,6 +88,8 @@ Texts live in the `.lproj` folders inside `Yolvakti/` and `YolvaktiWidget/`. To 
 ```bash
 cd YolvaktiCore && swift test
 ```
+
+The same tests and a clean build of the app run on GitHub Actions for every push and pull request.
 
 Set the `YOLVAKTI_LIVE=1` environment variable to also fetch a real travel time from Apple.
 

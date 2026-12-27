@@ -1,0 +1,46 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  unit:
+    name: Unit tests
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test
+        run: swift test
+        working-directory: YolvaktiCore
+
+  build:
+    name: Build app and widget
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build
+        run: xcodebuild -project Yolvakti.xcodeproj -scheme Yolvakti -configuration Release -derivedDataPath build build
+      - name: Check the result
+        run: |
+          app=build/Build/Products/Release/Yolvakti.app
+          codesign --verify --deep --strict "$app"
+          test -d "$app/Contents/PlugIns/YolvaktiWidget.appex"
+          for language in en tr de es; do
+            test -f "$app/Contents/Resources/$language.lproj/Localizable.strings"
+          done

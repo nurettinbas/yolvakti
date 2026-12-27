@@ -98,24 +98,21 @@ final class AppModel {
     private func runLoop() async {
         while !Task.isCancelled {
             let now = Date.now
-            guard settings.destination != nil, !settings.isPaused else { return setWatching(false) }
-
-            guard let window = settings.window(containing: now) else {
+            switch settings.nextStep(at: now, lastReading: lastAutomatic) {
+            case .stop:
+                return setWatching(false)
+            case .waitForWindow(let start):
                 setWatching(false)
-                guard let next = settings.nextStart(after: now) else { return }
-                await sleep(until: next, tolerance: 5)
-                continue
+                await sleep(until: start, tolerance: 5)
+            case .waitForReading(let date):
+                setWatching(true)
+                await sleep(until: date, tolerance: 15)
+            case .measure(let window):
+                setWatching(true)
+                lastAutomatic = now
+                // Separate task: a measurement in flight completes even if a settings change restarts the loop.
+                await Task { await self.measure(window: window) }.value
             }
-
-            setWatching(true)
-            let interval = TimeInterval(settings.intervalMinutes * 60)
-            if let last = lastAutomatic, last <= now, now < last + interval {
-                await sleep(until: min(last + interval, window.end), tolerance: 15)
-                continue
-            }
-            lastAutomatic = now
-            // Separate task: a measurement in flight completes even if a settings change restarts the loop.
-            await Task { await self.measure(window: window) }.value
         }
     }
 
@@ -165,8 +162,7 @@ final class AppModel {
         WidgetCenter.shared.reloadAllTimelines()
 
         guard let window else { return }
-        let hasArrived = chosenOrigin == nil && origin.location.distance(from: destination.coordinate.location) < 500
-        if register(new.meets(settings.rule) && !hasArrived, window: window) { notifier.send(new) }
+        if register(new.meets(settings.rule) && !settings.hasArrived(at: origin), window: window) { notifier.send(new) }
     }
 
     @discardableResult
