@@ -7,8 +7,8 @@ final class PanelPresentation {
 }
 
 extension Color {
-    /// Beyaz daire üstündeki seçili yazı ve simge; beyazla kontrastı yüksek koyu mavi.
-    static let selected = Color(.sRGB, red: 0, green: 0.32, blue: 0.78)
+    /// Beyaz daire üstündeki seçili yazı ve simge; logonun laciverti.
+    static let selected = Color(.sRGB, red: 0.071, green: 0.173, blue: 0.361)
 }
 
 /// Denetim Merkezi karosu: içerik doğrudan standart Liquid Glass camın içindedir.
