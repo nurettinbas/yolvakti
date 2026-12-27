@@ -134,7 +134,7 @@ struct PanelSettings: View {
     }
 }
 
-/// Açık gün, Denetim Merkezi'ndeki gibi beyaz daire ve koyu mavi yazıyla görünür.
+/// Açık gün, logodaki gibi lacivert zeminde beyaz yazıyla görünür.
 private struct DayButton: View {
     let title: String
     let isOn: Bool
@@ -143,9 +143,9 @@ private struct DayButton: View {
     var body: some View {
         Button(action: action) {
             Text(title).font(.system(size: 13, weight: isOn ? .bold : .medium))
-                .foregroundStyle(isOn ? Color.selected : .white)
+                .foregroundStyle(.white.opacity(isOn ? 1 : 0.6))
                 .frame(width: 37, height: 37)
-                .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.18)), in: .circle)
+                .selectionDisc(isOn)
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)

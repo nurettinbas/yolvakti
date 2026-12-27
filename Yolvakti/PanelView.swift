@@ -84,10 +84,10 @@ struct PanelView: View {
             HStack(spacing: 10) {
                 Image("Logo").resizable().interpolation(.high)
                     .frame(width: 26, height: 26)
-                    .foregroundStyle(isOn ? Color.selected : .white.opacity(0.7))
+                    .foregroundStyle(.white.opacity(isOn ? 1 : 0.6))
                     .accessibilityHidden(true)
                     .frame(width: 38, height: 38)
-                    .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.18)), in: .circle)
+                    .selectionDisc(isOn)
                 VStack(alignment: .leading, spacing: 1) {
                     Text("İzleme").font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
                     Text(isOn ? "Açık" : "Kapalı").font(.system(size: 11)).foregroundStyle(.secondary)

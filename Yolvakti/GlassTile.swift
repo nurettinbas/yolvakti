@@ -6,9 +6,14 @@ final class PanelPresentation {
     var showsSettings = false
 }
 
-extension Color {
-    /// Beyaz daire üstündeki seçili yazı ve simge; logonun laciverti.
-    static let selected = Color(.sRGB, red: 0.071, green: 0.173, blue: 0.361)
+extension View {
+    /// Seçiliyken logonun lacivert zemini, değilken soluk daire. İçerik ikisinde de beyazdır.
+    /// İnce kenar, laciverti koyu masaüstünde de camdan ayırır.
+    func selectionDisc(_ isOn: Bool) -> some View {
+        let navy = LinearGradient(colors: [Color(.sRGB, red: 0.13, green: 0.28, blue: 0.58), Color(.sRGB, red: 0.05, green: 0.13, blue: 0.31)], startPoint: .top, endPoint: .bottom)
+        return background(isOn ? AnyShapeStyle(navy) : AnyShapeStyle(.white.opacity(0.14)), in: .circle)
+            .overlay { Circle().strokeBorder(.white.opacity(isOn ? 0.35 : 0), lineWidth: 1) }
+    }
 }
 
 /// Denetim Merkezi karosu: içerik doğrudan standart Liquid Glass camın içindedir.
