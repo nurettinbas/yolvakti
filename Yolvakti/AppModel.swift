@@ -42,17 +42,17 @@ final class AppModel {
 
     var menuBarText: String? {
         guard isWatching, let text = snapshot?.shortText else { return nil }
-        return String(localized: "\(text) dk")
+        return String(localized: "\(text) min")
     }
 
     var statusText: String {
-        if settings.destination == nil { return String(localized: "Hedefinizi seçerek başlayın") }
-        if settings.isPaused { return String(localized: "İzleme duraklatıldı") }
+        if settings.destination == nil { return String(localized: "Choose a destination to begin") }
+        if settings.isPaused { return String(localized: "Monitoring is paused") }
         if let window = settings.window(containing: .now) {
-            return String(localized: "\(window.end.formatted(date: .omitted, time: .shortened)) saatine kadar izleniyor")
+            return String(localized: "Monitoring until \(window.end.formatted(date: .omitted, time: .shortened))")
         }
-        guard let next = settings.nextStart(after: .now) else { return String(localized: "İzleme günü seçilmedi") }
-        return String(localized: "Sonraki izleme: \(next.formatted(.dateTime.weekday(.wide).hour().minute()))")
+        guard let next = settings.nextStart(after: .now) else { return String(localized: "No monitoring days selected") }
+        return String(localized: "Next: \(next.formatted(.dateTime.weekday(.wide).hour().minute()))")
     }
 
     func start() {
@@ -69,7 +69,7 @@ final class AppModel {
     }
 
     @objc private func clockMayHaveMoved() {
-        // Uyanınca ağın gelmesi için kısa bir pay bırakılır.
+        // Give the network a moment to come back after waking.
         reschedule(after: .seconds(5))
     }
 
@@ -77,14 +77,14 @@ final class AppModel {
         Task { await measure(window: nil) }
     }
 
-    /// yolvakti:// bağlantısını başka uygulama ve siteler de açabilir; art arda ölçüm başlatamasınlar.
+    /// Other apps and websites can open yolvakti:// links too, so repeated requests are throttled.
     func measureFromLink() {
         guard Date.now.timeIntervalSince(lastFromLink) > 30 else { return }
         lastFromLink = .now
         measureNow()
     }
 
-    // MARK: Zamanlama
+    // MARK: Scheduling
 
     private func reschedule(after delay: Duration = .zero) {
         loop?.cancel()
@@ -94,7 +94,7 @@ final class AppModel {
         }
     }
 
-    /// Aralık dışında hiçbir iş yapmaz; tek bir uyku sonraki başlangıcı bekler.
+    /// Does no work outside the schedule; a single sleep waits for the next start.
     private func runLoop() async {
         while !Task.isCancelled {
             let now = Date.now
@@ -114,7 +114,7 @@ final class AppModel {
                 continue
             }
             lastAutomatic = now
-            // Ayrı görev: ayar değişip döngü yenilense de başlamış ölçüm tamamlanır.
+            // Separate task: a measurement in flight completes even if a settings change restarts the loop.
             await Task { await self.measure(window: window) }.value
         }
     }
@@ -123,20 +123,20 @@ final class AppModel {
         try? await Task.sleep(for: .seconds(max(0.5, date.timeIntervalSinceNow)), tolerance: .seconds(tolerance), clock: .continuous)
     }
 
-    /// App Nap yalnızca izleme sürerken kapatılır; Mac'in uykuya geçmesi engellenmez.
+    /// App Nap is disabled only while monitoring; the Mac can still go to sleep.
     private func setWatching(_ watching: Bool) {
         if isWatching != watching { isWatching = watching }
         if watching, activity == nil {
-            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Yol süresi izleniyor")
+            activity = ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Watching travel time")
         } else if !watching, let current = activity {
             ProcessInfo.processInfo.endActivity(current)
             activity = nil
         }
     }
 
-    // MARK: Ölçüm
+    // MARK: Measuring
 
-    /// `window` nil ise elle ölçümdür ve uyarı sayacına katılmaz.
+    /// A nil `window` means a manual measurement, which does not count toward the alert.
     private func measure(window: DateInterval?) async {
         guard let destination = settings.destination, !isMeasuring else { return }
         isMeasuring = true
@@ -152,9 +152,9 @@ final class AppModel {
             return
         }
 
-        // Google şimdilik kapalı; ortak modül anahtar verilirse onu da ölçer.
+        // Google is off for now; the core module measures it too when given a key.
         let result = await TravelTime.measure(from: origin, to: destination.coordinate, googleKey: nil)
-        // Ölçüm sürerken güzergâh değiştiyse sonuç geçersizdir; yenisi ölçülür.
+        // If the route changed while measuring, the result is stale; measure again.
         guard settings.destination == destination, settings.origin == chosenOrigin else { return measureNow() }
 
         let new = Snapshot(destinationName: destination.name, thresholdMinutes: settings.thresholdMinutes,

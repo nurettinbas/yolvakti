@@ -1,4 +1,4 @@
-// Logonun tek kaynağı. Bütün simgeleri üretir; proje klasöründe: swift Tools/MakeIcons.swift
+// Single source of the logo. Generates every icon; from the project folder run: swift Tools/MakeIcons.swift
 import AppKit
 
 let sRGB = CGColorSpace(name: CGColorSpace.sRGB)!
@@ -12,9 +12,9 @@ func gradient(_ colors: [CGColor]) -> CGGradient { CGGradient(colorsSpace: sRGB,
 let white = [color(0xFFFFFF), color(0xD5DEEE)]
 let navy = [color(0x17386F), color(0x0A1C42)]
 
-// MARK: Logo (1024 × 1024 alan, y yukarı)
+// MARK: Logo (1024 × 1024 canvas, y up)
 
-/// Çalar saat biçiminde konum iğnesi.
+/// A map pin shaped like an alarm clock.
 struct Logo {
     static let center = CGPoint(x: 512, y: 566)
     var domeOffset: CGFloat = 250
@@ -25,9 +25,9 @@ struct Logo {
     var hammerStem: CGFloat = 24
 
     static let regular = Logo()
-    /// 32 piksel ve altı: boşluklar açılır, çizgiler kalınlaşır.
+    /// 32 pixels and below: wider gaps, thicker strokes.
     static let small = Logo(domeOffset: 262, dialRadius: 160, handScale: 1, handWidth: 48, hammerRadius: 46, hammerStem: 40)
-    /// Menü çubuğu: kadran yok, kollar gövdeden kesilir.
+    /// Menu bar: no dial, the hands are cut out of the body.
     static let glyph = Logo(domeOffset: 272, dialRadius: 0, handScale: 1.2, handWidth: 60, hammerRadius: 50, hammerStem: 48)
 
     private func circle(_ center: CGPoint, _ r: CGFloat) -> CGPath {
@@ -72,7 +72,7 @@ struct Logo {
     }
 }
 
-// MARK: Çizim
+// MARK: Drawing
 
 func fill(_ c: CGContext, _ path: CGPath, _ colors: [CGColor], shadow: Bool = false) {
     let box = path.boundingBox
@@ -109,7 +109,7 @@ func scaled(_ c: CGContext, _ factor: CGFloat, _ draw: () -> Void) {
     c.restoreGState()
 }
 
-/// macOS: kenar boşluklu, yuvarlatılmış kare.
+/// macOS: rounded square with margins.
 func drawMacIcon(_ c: CGContext, pixels: Int) {
     let isSmall = pixels <= 32
     let body = CGPath(roundedRect: CGRect(x: 100, y: 100, width: 824, height: 824), cornerWidth: 185, cornerHeight: 185, transform: nil)
@@ -128,7 +128,7 @@ func drawMacIcon(_ c: CGContext, pixels: Int) {
     c.restoreGState()
 }
 
-/// 16 piksel: piksele oturan zemin, kollar gövdeden kesilir.
+/// 16 pixels: background aligned to pixels, hands cut out of the body.
 func drawTinyIcon(_ c: CGContext) {
     c.saveGState()
     c.addPath(CGPath(roundedRect: CGRect(x: 64, y: 64, width: 896, height: 896), cornerWidth: 200, cornerHeight: 200, transform: nil)); c.clip()
@@ -137,7 +137,7 @@ func drawTinyIcon(_ c: CGContext) {
     c.restoreGState()
 }
 
-/// Tek renkli simge; rengini sistem verir.
+/// Single-color glyph; the system supplies the color.
 func drawGlyph(_ c: CGContext) {
     scaled(c, 1.38) {
         c.addPath(Logo.glyph.bells.union(Logo.glyph.pin).subtracting(Logo.glyph.hands))
@@ -145,7 +145,7 @@ func drawGlyph(_ c: CGContext) {
     }
 }
 
-// MARK: Dosyalar
+// MARK: Files
 
 func render(_ path: String, width: Int, height: Int? = nil, unit: CGFloat, opaque: Bool = false, _ draw: (CGContext) -> Void) throws {
     let height = height ?? width
@@ -181,7 +181,7 @@ try glyphSet("\(app)/Logo.imageset", points: 36)
 try glyphSet("\(widget)/Logo.imageset", points: 28)
 for catalog in [app, widget] { try write("{\(info)}", "\(catalog)/Contents.json") }
 
-// iOS ve mağaza: kenarları dolu, saydamlıksız; köşeleri sistem yuvarlar.
+// iOS and stores: full bleed, no transparency; the system rounds the corners.
 try render("docs/logo/ios-1024.png", width: 1024, unit: 1, opaque: true) { c in
     scaledBackground(c)
     scaled(c, 1.16) { drawLogo(c, .regular, shadow: true) }
@@ -193,11 +193,11 @@ func scaledBackground(_ c: CGContext) {
     c.restoreGState()
 }
 
-// GitHub bağlantı önizlemesi (Settings › Social preview).
-try render("docs/logo/github-onizleme.png", width: 1280, height: 640, unit: 1, opaque: true) { c in
+// GitHub link preview (Settings › Social preview).
+try render("docs/logo/github-preview.png", width: 1280, height: 640, unit: 1, opaque: true) { c in
     c.saveGState(); c.scaleBy(x: 1.25, y: 1.25); drawBackground(c); c.restoreGState()
     c.saveGState(); c.translateBy(x: 90, y: 65); c.scaleBy(x: 0.5, y: 0.5); scaled(c, 1.3) { drawLogo(c, .regular, shadow: true) }; c.restoreGState()
     NSGraphicsContext.current = NSGraphicsContext(cgContext: c, flipped: false)
     ("Yolvakti" as NSString).draw(at: NSPoint(x: 610, y: 310), withAttributes: [.font: NSFont.systemFont(ofSize: 116, weight: .bold), .foregroundColor: NSColor.white])
-    ("Yol kısalınca haber verir." as NSString).draw(at: NSPoint(x: 616, y: 240), withAttributes: [.font: NSFont.systemFont(ofSize: 42, weight: .medium), .foregroundColor: NSColor(white: 1, alpha: 0.72)])
+    ("Know when your drive gets shorter." as NSString).draw(at: NSPoint(x: 616, y: 240), withAttributes: [.font: NSFont.systemFont(ofSize: 36, weight: .medium), .foregroundColor: NSColor(white: 1, alpha: 0.72)])
 }

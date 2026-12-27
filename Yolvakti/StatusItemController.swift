@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// Menü çubuğu öğesi ve altında açılan saydam panel.
-/// MenuBarExtra kendi arka planını çizdiği için karoların tek tek süzülmesine izin vermez.
+/// The menu bar item and the transparent panel that opens below it.
+/// MenuBarExtra draws its own background, so the tiles could not float individually.
 final class StatusItemController: NSObject, NSWindowDelegate {
     private let model: AppModel
     private let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -27,16 +27,16 @@ final class StatusItemController: NSObject, NSWindowDelegate {
 
     @objc private func toggle() {
         if panel != nil { return close() }
-        // Simgeye tıklamak odağı kaybettirip paneli zaten kapatmış olabilir; yeniden açma.
+        // Clicking the icon may have already closed the panel by taking focus away; do not reopen it.
         guard Date.now.timeIntervalSince(closedAt) > 0.3 else { return }
         open()
     }
 
     private func open() {
-        // Pencere sabit boydadır; sayfa geçişinde yalnız karolar hareket eder. Saydam alan tıklamayı alttaki uygulamaya bırakır.
+        // The window has a fixed height; only the tiles move between pages. Clicks on the transparent area reach the app below.
         let height = min(720, (item.button?.window?.screen ?? .main)?.visibleFrame.height ?? 720)
         let root = PanelView(model: model, presentation: PanelPresentation()).frame(height: height, alignment: .top)
-        // İçerik her açılışta kurulur, kapanınca bellekten çıkar.
+        // Content is built on every open and released on close.
         let panel = GlassPanel(rootView: NSHostingView(rootView: root))
         panel.delegate = self
         self.panel = panel
@@ -71,7 +71,7 @@ final class GlassPanel: NSPanel {
     convenience init(rootView: NSView) {
         let size = rootView.fittingSize
         self.init(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
-        // Hareket bu düz kapsayıcının katmanına uygulanır; SwiftUI içeriği hareket boyunca yeniden çizilmez.
+        // The animation runs on this plain container layer, so SwiftUI does not redraw while it moves.
         let container = NSView(frame: NSRect(origin: .zero, size: size))
         container.wantsLayer = true
         rootView.frame = container.bounds
@@ -81,7 +81,7 @@ final class GlassPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
-        // Denetim Merkezi gibi, sistem açık temadayken de beyaz içerik.
+        // White content even in light mode, like Control Center.
         appearance = NSAppearance(named: .darkAqua)
         level = .popUpMenu
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
@@ -89,7 +89,7 @@ final class GlassPanel: NSPanel {
         animationBehavior = .none
     }
 
-    /// Önce görünmezken tam çizilir, sonra iğnenin altından hafif bir yaylanmayla gelir.
+    /// Draws fully while invisible, then springs in from below the menu bar icon.
     func present() {
         alphaValue = 0
         makeKeyAndOrderFront(nil)
@@ -102,13 +102,13 @@ final class GlassPanel: NSPanel {
                 spring.fromValue = Self.raised(layer.bounds, anchor: layer.anchorPoint)
                 spring.toValue = CATransform3DIdentity
                 spring.duration = spring.settlingDuration
-                layer.add(spring, forKey: "acilis")
+                layer.add(spring, forKey: "open")
             }
             self.fade(to: 1, duration: 0.16)
         }
     }
 
-    /// Bulunduğu yerde söner ve bellekten çıkar.
+    /// Fades out in place and is released.
     func dismiss() {
         ignoresMouseEvents = true
         fade(to: 0, duration: 0.14) { [self] in
@@ -117,7 +117,7 @@ final class GlassPanel: NSPanel {
         }
     }
 
-    /// Cam bozulmasın diye saydamlık katmana değil pencereye uygulanır.
+    /// Opacity is applied to the window, not the layer, to keep the glass intact.
     private func fade(to alpha: CGFloat, duration: TimeInterval, completion: (@MainActor () -> Void)? = nil) {
         NSAnimationContext.runAnimationGroup { context in
             context.duration = duration
@@ -128,7 +128,7 @@ final class GlassPanel: NSPanel {
         }
     }
 
-    /// Üst ortası sabit kalacak biçimde %92 ölçek, 10 punto yukarıda.
+    /// Scaled to 92% around its top center and raised by 10 points.
     private static func raised(_ bounds: CGRect, anchor: CGPoint) -> CATransform3D {
         let scale = 0.92
         let topX = bounds.width * (0.5 - anchor.x), topY = bounds.height * (1 - anchor.y)

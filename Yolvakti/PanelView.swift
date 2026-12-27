@@ -1,7 +1,7 @@
 import SwiftUI
 import YolvaktiCore
 
-/// Denetim Merkezi düzeninde, her biri kendi camında duran karolar.
+/// Tiles in a Control Center layout, each on its own glass.
 struct PanelView: View {
     @Bindable var model: AppModel
     let presentation: PanelPresentation
@@ -11,7 +11,7 @@ struct PanelView: View {
     private let tileHeight: CGFloat = 64
 
     var body: some View {
-        // Aynı kimliği taşıyan camlar sayfa değişince birbirine dönüşür.
+        // Glass shapes sharing an ID morph into each other when the page changes.
         GlassEffectContainer(spacing: 4) {
             if presentation.showsSettings {
                 PanelSettings(model: model, glass: glass) { show(settings: false) }
@@ -40,8 +40,8 @@ struct PanelView: View {
                         watchToggle
                         HStack(spacing: gap) {
                             measureButton.glassTile(.circle, interactive: true)
-                            RoundButton(title: "Ayarlar", symbol: "gearshape.fill") { show(settings: true) }
-                                .glassTile(.circle, interactive: true, id: "gezinme", in: glass)
+                            RoundButton(title: "Settings", symbol: "gearshape.fill") { show(settings: true) }
+                                .glassTile(.circle, interactive: true, id: "navigation", in: glass)
                         }
                     }
                 }
@@ -51,7 +51,7 @@ struct PanelView: View {
         }
     }
 
-    // MARK: Karolar
+    // MARK: Tiles
 
     private var duration: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -61,20 +61,20 @@ struct PanelView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
                     Text(verbatim: "\(minutes)").font(.system(size: 42, weight: .semibold, design: .rounded)).monospacedDigit()
                         .contentTransition(.numericText()).animation(.snappy, value: minutes)
-                    Text("dk").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
+                    Text("min").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
                 }
                 .foregroundStyle(minutes < model.settings.thresholdMinutes ? Color.green : .primary)
             } else {
-                Text(model.snapshot?.apple.problem ?? String(localized: "Henüz ölçülmedi")).font(.system(size: 13)).foregroundStyle(.secondary)
+                Text(model.snapshot?.apple.problem ?? String(localized: "Not checked yet")).font(.system(size: 13)).foregroundStyle(.secondary)
             }
             if let snapshot = model.snapshot {
-                Text("Son ölçüm \(snapshot.measuredText())").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
+                Text("Last checked \(snapshot.measuredText())").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1)
             }
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .frame(height: tileHeight * 2 + gap)
-        .glassTile(.rect(cornerRadius: 26), id: "guzergah", in: glass)
+        .glassTile(.rect(cornerRadius: 26), id: "route", in: glass)
         .accessibilityElement(children: .combine)
     }
 
@@ -89,8 +89,8 @@ struct PanelView: View {
                     .frame(width: 38, height: 38)
                     .selectionDisc(isOn)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("İzleme").font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
-                    Text(isOn ? "Açık" : "Kapalı").font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text("Monitoring").font(.system(size: 13, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.75)
+                    Text(isOn ? "On" : "Off").font(.system(size: 11)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.75)
                 }
                 Spacer(minLength: 0)
             }
@@ -101,27 +101,27 @@ struct PanelView: View {
         }
         .buttonStyle(.plain)
         .glassTile(.capsule, interactive: true)
-        .accessibilityLabel("İzleme")
-        .accessibilityValue(isOn ? "Açık" : "Kapalı")
+        .accessibilityLabel("Monitoring")
+        .accessibilityValue(isOn ? "On" : "Off")
     }
 
     private var measureButton: some View {
-        RoundButton(title: "Şimdi Ölç", symbol: "arrow.clockwise", isBusy: model.isMeasuring, action: model.measureNow)
+        RoundButton(title: "Check Now", symbol: "arrow.clockwise", isBusy: model.isMeasuring, action: model.measureNow)
     }
 
     private var threshold: some View {
         let minutes = model.settings.thresholdMinutes
         return VStack(alignment: .leading, spacing: 6) {
             HStack {
-                Text("Uyarı eşiği").font(.system(size: 13, weight: .semibold))
+                Text("Alert threshold").font(.system(size: 13, weight: .semibold))
                 Spacer()
-                Text("\(minutes) dk").font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
+                Text("\(minutes) min").font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
             }
             Slider(value: Binding { Double(model.settings.thresholdMinutes) } set: { value in
                 let rounded = Int((value / 5).rounded()) * 5
                 if rounded != model.settings.thresholdMinutes { model.settings.thresholdMinutes = rounded }
             }, in: 5...Double(max(120, minutes))) {
-                Text("Uyarı eşiği")
+                Text("Alert threshold")
             } minimumValueLabel: {
                 Image(systemName: "hare.fill").font(.system(size: 11))
             } maximumValueLabel: {
@@ -132,13 +132,13 @@ struct PanelView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .glassTile(.rect(cornerRadius: 24), id: "zaman", in: glass)
+        .glassTile(.rect(cornerRadius: 24), id: "schedule", in: glass)
     }
 
     private var status: some View {
         HStack(spacing: gap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Nereden: \(model.settings.origin?.name ?? String(localized: "Bulunduğum konum"))").lineLimit(1)
+                Text("From: \(model.settings.origin?.name ?? String(localized: "Current location"))").lineLimit(1)
                 if let problem = model.problem {
                     Text(problem).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
                 } else {
@@ -149,7 +149,7 @@ struct PanelView: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 9)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .glassTile(.rect(cornerRadius: 22), id: "alt", in: glass)
+            .glassTile(.rect(cornerRadius: 22), id: "footer", in: glass)
             quitButton
         }
     }
@@ -158,15 +158,15 @@ struct PanelView: View {
         VStack(spacing: gap) {
             VStack(spacing: 10) {
                 Image("Logo").foregroundStyle(.secondary)
-                Text("Nereye gidiyorsunuz?").font(.system(size: 15, weight: .semibold))
-                Text("Hedefinizi seçin, yol kısalınca haber verelim.").font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                Text("Where are you going?").font(.system(size: 15, weight: .semibold))
+                Text("Choose a destination and get notified when the drive gets shorter.").font(.system(size: 12)).foregroundStyle(.secondary).multilineTextAlignment(.center)
             }
             .padding(20)
             .frame(maxWidth: .infinity)
             .glassTile(.rect(cornerRadius: 26))
             HStack(spacing: gap) {
                 Button { show(settings: true) } label: {
-                    Text("Hedef Seç").font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 44).contentShape(.capsule)
+                    Text("Choose Destination").font(.system(size: 13, weight: .semibold)).frame(maxWidth: .infinity).frame(height: 44).contentShape(.capsule)
                 }
                 .buttonStyle(.plain)
                 .glassTile(.capsule, interactive: true, tint: .blue)
@@ -176,7 +176,7 @@ struct PanelView: View {
     }
 
     private var quitButton: some View {
-        RoundButton(title: "Çık", symbol: "power", size: 44) { NSApp.terminate(nil) }
+        RoundButton(title: "Quit", symbol: "power", size: 44) { NSApp.terminate(nil) }
             .glassTile(.circle, interactive: true)
     }
 }

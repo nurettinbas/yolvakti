@@ -8,14 +8,14 @@ private let calendar: Calendar = {
     return calendar
 }()
 
-/// 2026-12-28 Pazartesi'dir.
+/// 2026-12-28 is a Monday.
 private func at(_ day: Int, _ hour: Int, _ minute: Int = 0) -> Date {
     calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: hour, minute: minute))!
 }
 
 private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
     func reading(_ minutes: Int?) -> Reading { minutes.map { Reading(seconds: Double($0 * 60)) } ?? Reading(problem: "x") }
-    return Snapshot(destinationName: "Ev", thresholdMinutes: 35, measuredAt: .now, apple: reading(apple), google: reading(google))
+    return Snapshot(destinationName: "Home", thresholdMinutes: 35, measuredAt: .now, apple: reading(apple), google: reading(google))
 }
 
 @Suite struct ScheduleTests {
@@ -24,7 +24,7 @@ private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
         #expect(settings.window(containing: at(28, 16, 59), calendar: calendar) == nil)
         #expect(settings.window(containing: at(28, 17), calendar: calendar)?.end == at(28, 20))
         #expect(settings.window(containing: at(28, 20), calendar: calendar) == nil)
-        #expect(settings.window(containing: at(27, 18), calendar: calendar) == nil) // Pazar
+        #expect(settings.window(containing: at(27, 18), calendar: calendar) == nil) // Sunday
     }
 
     @Test func nextStartSkipsWeekend() {
@@ -51,7 +51,7 @@ private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
     }
 }
 
-/// Başlangıç seçicisinden önce kaydedilmiş ayarlar okunmaya devam etmeli.
+/// Settings saved before the origin picker existed must still load.
 @Test func settingsSavedWithoutOriginStillLoad() throws {
     var settings = WatchSettings()
     settings.thresholdMinutes = 50
@@ -63,9 +63,9 @@ private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
 @Suite struct AlertTests {
     @Test func rules() {
         #expect(snapshot(34, 34).meets(.all))
-        #expect(!snapshot(34, 35).meets(.all)) // eşiğe eşit, altında değil
+        #expect(!snapshot(34, 35).meets(.all)) // equal to the threshold, not below
         #expect(snapshot(34, 40).meets(.any))
-        #expect(snapshot(34, nil).meets(.all)) // hata veren kaynak engellemez
+        #expect(snapshot(34, nil).meets(.all)) // a failing source does not block
         #expect(!snapshot(nil, nil).meets(.any))
     }
 
@@ -83,9 +83,9 @@ private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
 @Suite struct GoogleTests {
     @Test func parsing() {
         #expect(TravelTime.parseGoogle(data: Data(#"{"routes":[{"duration":"2040s"}]}"#.utf8), status: 200).minutes == 34)
-        #expect(TravelTime.parseGoogle(data: Data("{}".utf8), status: 200).problem == "Rota bulunamadı")
-        #expect(TravelTime.parseGoogle(data: Data(), status: 403).problem == "Anahtar kabul edilmedi")
-        #expect(TravelTime.parseGoogle(data: Data(), status: 429).problem == "Kota doldu")
+        #expect(TravelTime.parseGoogle(data: Data("{}".utf8), status: 200).problem == "No route found")
+        #expect(TravelTime.parseGoogle(data: Data(), status: 403).problem == "Key not accepted")
+        #expect(TravelTime.parseGoogle(data: Data(), status: 429).problem == "Quota reached")
     }
 
     @Test func requestKeepsKeyAndLocationOutOfURL() throws {
@@ -102,10 +102,10 @@ private func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
     }
 }
 
-/// Gerçek Apple servisine sorar: Taksim → Kadıköy.
+/// Queries the real Apple service: Taksim → Kadıköy.
 @Test(.enabled(if: ProcessInfo.processInfo.environment["YOLVAKTI_LIVE"] == "1"))
 func liveApple() async {
     let reading = await TravelTime.apple(from: .init(latitude: 41.0369, longitude: 28.985), to: .init(latitude: 40.9903, longitude: 29.029))
-    print("CANLI APPLE:", reading)
+    print("LIVE APPLE:", reading)
     #expect((reading.minutes ?? 0) > 0)
 }

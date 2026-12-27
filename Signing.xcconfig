@@ -1,13 +1,13 @@
-// Varsayılan: hesap gerektirmeyen yerel imza. Uygulama çalışır, widget veri göstermez.
-// Kendi imzanız için Signing.local.xcconfig oluşturun (README).
+// Default: local signing, no developer account needed. The app works; the widget shows no data.
+// To use your own signature, create Signing.local.xcconfig (see README).
 CODE_SIGN_STYLE = Manual
 CODE_SIGN_IDENTITY = -
 DEVELOPMENT_TEAM =
 YOLVAKTI_BUNDLE_ID = com.nurettinbas.yolvakti
 
-// Uygulama ile widget'ın ortak veri alanı; ekip imzası ister.
+// Data shared by the app and the widget; requires a team signature.
 YOLVAKTI_GROUP_ID =
 YOLVAKTI_ENTITLEMENTS =
 
-// Kişisel ayarlar; .gitignore kapsamındadır.
+// Personal settings; ignored by git.
 #include? "Signing.local.xcconfig"

@@ -5,7 +5,7 @@ DerivedData/
 xcuserdata/
 *.xcuserstate
 
-# Kişisel imza ayarları ve gizli bilgiler
+# Personal signing settings and secrets
 Signing.local.xcconfig
 *.p8
 *.p12

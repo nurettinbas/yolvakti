@@ -1,7 +1,7 @@
 import Foundation
 
 extension WatchSettings {
-    /// Verilen anı kapsayan izleme aralığı. Bitiş başlangıçtan önceyse aralık ertesi güne sarkar.
+    /// The monitoring window containing the given date. If the end is before the start, it runs into the next day.
     public func window(containing date: Date, calendar: Calendar = .current) -> DateInterval? {
         for offset in [0, -1] {
             if let window = window(dayOffset: offset, from: date, calendar: calendar),

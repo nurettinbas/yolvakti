@@ -1,6 +1,6 @@
-"%lld dk" = "%lld dk";
-"Ev" = "Ev";
-"Son ölçüm %@ · Eşik %lld dk" = "Son ölçüm %@ · Eşik %lld dk";
-"%@ · Eşik %lld dk" = "%@ · Eşik %lld dk";
-"Henüz ölçüm yok" = "Henüz ölçüm yok";
-"Hedefinize güncel yol süresi." = "Hedefinize güncel yol süresi.";
+"%lld min" = "%lld dk";
+"Home" = "Ev";
+"Last checked %@ · Alert %lld min" = "Son ölçüm %@ · Eşik %lld dk";
+"%@ · Alert %lld min" = "%@ · Eşik %lld dk";
+"No reading yet" = "Henüz ölçüm yok";
+"Current driving time to your destination." = "Hedefinize güncel yol süresi.";

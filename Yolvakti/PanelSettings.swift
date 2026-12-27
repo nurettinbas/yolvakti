@@ -3,7 +3,7 @@ import ServiceManagement
 import SwiftUI
 import YolvaktiCore
 
-/// Panelin ayarlar sayfası. Uyarı eşiği ana sayfadaki kaydırıcıdadır.
+/// The settings page of the panel. The alert threshold is the slider on the main page.
 struct PanelSettings: View {
     @Bindable var model: AppModel
     let glass: Namespace.ID
@@ -21,15 +21,15 @@ struct PanelSettings: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 10) {
-                RoundButton(title: "Geri", symbol: "chevron.left", size: 44, action: goBack)
-                    .glassTile(.circle, interactive: true, id: "gezinme", in: glass)
-                Text("Ayarlar").font(.system(size: 15, weight: .semibold))
+                RoundButton(title: "Back", symbol: "chevron.left", size: 44, action: goBack)
+                    .glassTile(.circle, interactive: true, id: "navigation", in: glass)
+                Text("Settings").font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .glassTile(.capsule)
             }
-            tile(route, "guzergah")
-            tile(schedule, "zaman")
-            tile(login, "alt")
+            tile(route, "route")
+            tile(schedule, "schedule")
+            tile(login, "footer")
         }
         .font(.system(size: 13))
     }
@@ -44,11 +44,11 @@ struct PanelSettings: View {
     private var route: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Nereden").fontWeight(.semibold)
+                Text("From").fontWeight(.semibold)
                 Spacer()
-                Picker("Nereden", selection: $usesChosenOrigin) {
-                    Text("Bulunduğum konum").tag(false)
-                    Text("Başka bir yer").tag(true)
+                Picker("From", selection: $usesChosenOrigin) {
+                    Text("Current location").tag(false)
+                    Text("Another place").tag(true)
                 }
                 .labelsHidden().fixedSize()
                 .onChange(of: usesChosenOrigin) { _, chosen in
@@ -62,20 +62,20 @@ struct PanelSettings: View {
                 if let origin = model.settings.origin {
                     PlaceRow(place: origin)
                 } else {
-                    Text("Yer seçene kadar bulunduğunuz konum kullanılır.").font(.system(size: 11)).foregroundStyle(.secondary)
+                    Text("Your current location is used until you choose a place.").font(.system(size: 11)).foregroundStyle(.secondary)
                 }
-                PlaceSearch(prompt: "Başlangıç ara") { place in
+                PlaceSearch(prompt: "Search for a starting point") { place in
                     model.settings.origin = place
                     model.measureNow()
                 }
             }
             Divider()
-            Text("Nereye").fontWeight(.semibold)
+            Text("To").fontWeight(.semibold)
             if let destination = model.settings.destination { PlaceRow(place: destination) }
-            PlaceSearch(prompt: "Hedef ara") { place in
+            PlaceSearch(prompt: "Search for a destination") { place in
                 model.settings.destination = place
                 model.requestNotificationPermission()
-                // İzin penceresi ve ilk süre, izleme saatini beklemeden gelsin.
+                // Show the permission prompt and the first travel time without waiting for the schedule.
                 model.measureNow()
             }
         }
@@ -83,7 +83,7 @@ struct PanelSettings: View {
 
     private var schedule: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("İzleme zamanı").fontWeight(.semibold)
+            Text("Monitoring schedule").fontWeight(.semibold)
             HStack(spacing: 0) {
                 ForEach(orderedWeekdays, id: \.self) { day in
                     DayButton(title: Calendar.current.shortWeekdaySymbols[day - 1], isOn: model.settings.weekdays.contains(day)) {
@@ -93,15 +93,15 @@ struct PanelSettings: View {
                 }
             }
             HStack(spacing: 6) {
-                DatePicker("Başlangıç", selection: time(\.startMinute), displayedComponents: .hourAndMinute).labelsHidden()
+                DatePicker("Start", selection: time(\.startMinute), displayedComponents: .hourAndMinute).labelsHidden()
                 Text(verbatim: "–").foregroundStyle(.secondary)
-                DatePicker("Bitiş", selection: time(\.endMinute), displayedComponents: .hourAndMinute).labelsHidden()
+                DatePicker("End", selection: time(\.endMinute), displayedComponents: .hourAndMinute).labelsHidden()
             }
             HStack {
-                Text("Ölçüm sıklığı")
+                Text("Check")
                 Spacer()
-                Picker("Ölçüm sıklığı", selection: $model.settings.intervalMinutes) {
-                    ForEach([3, 5, 10, 15], id: \.self) { Text("\($0) dakikada bir").tag($0) }
+                Picker("Check", selection: $model.settings.intervalMinutes) {
+                    ForEach([3, 5, 10, 15], id: \.self) { Text("Every \($0) minutes").tag($0) }
                 }
                 .labelsHidden().fixedSize()
             }
@@ -110,7 +110,7 @@ struct PanelSettings: View {
 
     private var login: some View {
         Toggle(isOn: $opensAtLogin) {
-            Text("Oturum açılınca başlat").frame(maxWidth: .infinity, alignment: .leading)
+            Text("Open at login").frame(maxWidth: .infinity, alignment: .leading)
         }
         .toggleStyle(.switch).controlSize(.small)
         .onChange(of: opensAtLogin) { _, enabled in
@@ -134,7 +134,7 @@ struct PanelSettings: View {
     }
 }
 
-/// Açık gün, logodaki gibi lacivert zeminde beyaz yazıyla görünür.
+/// A selected day is white on navy, like the logo.
 private struct DayButton: View {
     let title: String
     let isOn: Bool
@@ -176,7 +176,7 @@ private struct PlaceSearch: View {
         HStack(spacing: 6) {
             Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
             TextField(prompt, text: $query, prompt: Text(verbatim: "")).textFieldStyle(.plain).onSubmit(search)
-                // Sistemin kendi ipucu yazısı camın üstünde fazla koyu kalıyor.
+                // The system placeholder is too dark on glass.
                 .background(alignment: .leading) {
                     if query.isEmpty { Text(prompt).foregroundStyle(.white.opacity(0.7)).accessibilityHidden(true) }
                 }
@@ -198,13 +198,13 @@ private struct PlaceSearch: View {
         guard !query.isEmpty else { return }
         let request = MKLocalSearch.Request()
         request.naturalLanguageQuery = query
-        message = String(localized: "Aranıyor…")
+        message = String(localized: "Searching…")
         Task {
             let items = (try? await MKLocalSearch(request: request).start().mapItems) ?? []
             results = items.prefix(4).map {
                 Destination(name: $0.name ?? query, address: $0.address?.fullAddress ?? "", coordinate: Coordinate($0.location))
             }
-            message = results.isEmpty ? String(localized: "Sonuç bulunamadı") : nil
+            message = results.isEmpty ? String(localized: "No results") : nil
         }
     }
 }

@@ -1,14 +1,14 @@
 import SwiftUI
 
-/// Panelin hangi sayfada olduğu.
+/// Which page the panel is showing.
 @Observable
 final class PanelPresentation {
     var showsSettings = false
 }
 
 extension View {
-    /// Seçiliyken logonun lacivert zemini, değilken soluk daire. İçerik ikisinde de beyazdır.
-    /// İnce kenar, laciverti koyu masaüstünde de camdan ayırır.
+    /// The navy of the logo when selected, a faint disc otherwise. Content is white in both.
+    /// The thin rim separates navy from the glass on dark desktops.
     func selectionDisc(_ isOn: Bool) -> some View {
         let navy = LinearGradient(colors: [Color(.sRGB, red: 0.13, green: 0.28, blue: 0.58), Color(.sRGB, red: 0.05, green: 0.13, blue: 0.31)], startPoint: .top, endPoint: .bottom)
         return background(isOn ? AnyShapeStyle(navy) : AnyShapeStyle(.white.opacity(0.14)), in: .circle)
@@ -16,22 +16,22 @@ extension View {
     }
 }
 
-/// Denetim Merkezi karosu: içerik doğrudan standart Liquid Glass camın içindedir.
-/// `.clear` cam odaktayken arkadaki yazıyı okunur bırakıp içeriğe karıştırdığı için kullanılmaz.
-/// Açılış hareketi burada değil, StatusItemController'dadır;
-/// cam kare kare yeniden hesaplanmadığı için hareket takılmaz.
+/// A Control Center style tile: content sits directly inside standard Liquid Glass.
+/// `.clear` is avoided because text behind it stays legible and mixes with the content.
+/// The opening animation lives in StatusItemController, not here;
+/// the glass is not recomputed on every frame, which keeps it smooth.
 extension View {
     func glassTile(_ shape: some Shape, interactive: Bool = false, tint: Color? = nil) -> some View {
         glassEffect(.regular.tint(tint).interactive(interactive), in: shape)
     }
 
-    /// Sayfa geçişinde aynı kimlikli camlar birbirine dönüşür.
+    /// Glass shapes with the same ID morph into each other between pages.
     func glassTile(_ shape: some Shape, interactive: Bool = false, id: String, in namespace: Namespace.ID) -> some View {
         glassTile(shape, interactive: interactive).glassEffectID(id, in: namespace)
     }
 }
 
-/// İçerik ve dokunma alanı; camı çağıran yer `glassTile` ile verir.
+/// Content and hit area; the caller adds the glass with `glassTile`.
 struct RoundButton: View {
     let title: LocalizedStringKey
     let symbol: String

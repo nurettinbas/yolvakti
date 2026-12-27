@@ -1,6 +1,6 @@
 import Foundation
 
-/// Art arda iki uygun ölçümde, izleme aralığı başına bir kez uyarır.
+/// Alerts once per monitoring window, after two qualifying readings in a row.
 public struct AlertState: Codable, Equatable, Sendable {
     public static let requiredStreak = 2
     private var windowStart: Date?
@@ -9,7 +9,7 @@ public struct AlertState: Codable, Equatable, Sendable {
 
     public init() {}
 
-    /// Bildirim gönderilmesi gerekiyorsa true döner.
+    /// Returns true when a notification should be sent.
     public mutating func register(meetsRule: Bool, windowStart: Date) -> Bool {
         if self.windowStart != windowStart {
             self = AlertState()

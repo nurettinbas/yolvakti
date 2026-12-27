@@ -8,12 +8,12 @@ struct Entry: TimelineEntry {
     var isStale: Bool { snapshot.map { date.timeIntervalSince($0.measuredAt) >= Provider.staleAfter } ?? false }
 }
 
-/// Ağa çıkmaz; uygulamanın yazdığı son ölçümü gösterir. Uygulama her ölçümde yeniler.
+/// Makes no network requests; shows the last reading saved by the app, which reloads it after every measurement.
 struct Provider: TimelineProvider {
     static let staleAfter: TimeInterval = 30 * 60
 
     func placeholder(in context: Context) -> Entry {
-        Entry(date: .now, snapshot: Snapshot(destinationName: String(localized: "Ev"), thresholdMinutes: 35, measuredAt: .now,
+        Entry(date: .now, snapshot: Snapshot(destinationName: String(localized: "Home"), thresholdMinutes: 35, measuredAt: .now,
                                              apple: Reading(seconds: 32 * 60), google: nil))
     }
 
@@ -55,9 +55,9 @@ struct WidgetView: View {
                     Group {
                         let measured = snapshot.measuredText(relativeTo: entry.date)
                         if entry.isStale {
-                            Text("Son ölçüm \(measured) · Eşik \(snapshot.thresholdMinutes) dk")
+                            Text("Last checked \(measured) · Alert \(snapshot.thresholdMinutes) min")
                         } else {
-                            Text("\(measured) · Eşik \(snapshot.thresholdMinutes) dk")
+                            Text("\(measured) · Alert \(snapshot.thresholdMinutes) min")
                         }
                     }
                         .font(.caption2).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.7)
@@ -66,12 +66,12 @@ struct WidgetView: View {
             } else {
                 VStack(spacing: 8) {
                     Image("Logo")
-                    Text("Henüz ölçüm yok").font(.caption)
+                    Text("No reading yet").font(.caption)
                 }
                 .foregroundStyle(.secondary)
             }
         }
-        .widgetURL(URL(string: "yolvakti://olc"))
+        .widgetURL(URL(string: "yolvakti://measure"))
         .containerBackground(.background, for: .widget)
     }
 
@@ -91,7 +91,7 @@ struct WidgetView: View {
     }
 
     private func value(_ reading: Reading, _ threshold: Int, size: CGFloat) -> some View {
-        Text(reading.minutes.map { String(localized: "\($0) dk") } ?? "—")
+        Text(reading.minutes.map { String(localized: "\($0) min") } ?? "—")
             .font(.system(size: size, weight: .semibold, design: .rounded)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.6)
             .contentTransition(.numericText())
@@ -104,7 +104,7 @@ struct YolvaktiWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "YolvaktiWidget", provider: Provider()) { WidgetView(entry: $0) }
             .configurationDisplayName("Yolvakti")
-            .description("Hedefinize güncel yol süresi.")
+            .description("Current driving time to your destination.")
             .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

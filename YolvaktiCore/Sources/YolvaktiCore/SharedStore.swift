@@ -1,8 +1,8 @@
 import Foundation
 
-/// Uygulama ile widget'ın ortak alanı. Google anahtarı burada değil, Anahtar Zinciri'ndedir.
+/// Storage shared by the app and the widget. Never put API keys here.
 public struct SharedStore {
-    /// Signing.xcconfig'ten Info.plist'e yazılır. Ekip imzası yoksa boştur; o zaman veri yalnız uygulamada kalır.
+    /// Written to Info.plist from Signing.xcconfig. Empty without a team signature, in which case data stays in the app.
     public static let groupID = (Bundle.main.object(forInfoDictionaryKey: "YolvaktiGroupID") as? String).flatMap { $0.isEmpty ? nil : $0 }
 
     private let defaults: UserDefaults

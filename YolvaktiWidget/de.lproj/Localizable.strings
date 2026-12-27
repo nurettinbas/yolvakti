@@ -1,6 +1,6 @@
-"%lld dk" = "%lld Min.";
-"Ev" = "Zuhause";
-"Son ölçüm %@ · Eşik %lld dk" = "Zuletzt %@ · Schwelle %lld Min.";
-"%@ · Eşik %lld dk" = "%@ · Schwelle %lld Min.";
-"Henüz ölçüm yok" = "Noch keine Messung";
-"Hedefinize güncel yol süresi." = "Aktuelle Fahrzeit zu Ihrem Ziel.";
+"%lld min" = "%lld Min.";
+"Home" = "Zuhause";
+"Last checked %@ · Alert %lld min" = "Zuletzt %@ · Schwelle %lld Min.";
+"%@ · Alert %lld min" = "%@ · Schwelle %lld Min.";
+"No reading yet" = "Noch keine Messung";
+"Current driving time to your destination." = "Aktuelle Fahrzeit zu Ihrem Ziel.";

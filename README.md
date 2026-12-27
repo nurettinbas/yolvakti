@@ -1,96 +1,96 @@
 <p align="center">
-  <img src="Yolvakti/Assets.xcassets/AppIcon.appiconset/256.png" width="128" alt="Yolvakti simgesi">
+  <img src="Yolvakti/Assets.xcassets/AppIcon.appiconset/256.png" width="128" alt="Yolvakti icon">
 </p>
 
 <h1 align="center">Yolvakti</h1>
 
-<p align="center">Yol kısalınca haber veren Mac menü çubuğu uygulaması.</p>
+<p align="center">A Mac menu bar app that tells you when your drive gets shorter.</p>
 
 <p align="center">
-  <img src="docs/panel.png" width="324" alt="Yolvakti paneli: süre, izleme düğmesi ve uyarı eşiği">
-  <img src="docs/ayarlar.png" width="324" alt="Yolvakti ayarları: güzergâh, günler ve saatler">
+  <img src="docs/panel.png" width="324" alt="Yolvakti panel: travel time, monitoring button and alert threshold">
+  <img src="docs/settings.png" width="324" alt="Yolvakti settings: route, days and hours">
 </p>
 
-Nereye gideceğinizi ve kaç dakikanın altında yola çıkmak istediğinizi seçin. Yolvakti trafiği sizin yerinize izler, süre eşiğin altına inince bildirim gönderir.
+Choose where you are going and how short the drive should be before you leave. Yolvakti watches the traffic for you and sends a notification when the travel time drops below your threshold.
 
-> **English:** Yolvakti is a macOS menu bar app and widget that watches the driving time to a destination and notifies you when it drops below your threshold. It uses Apple MapKit, so no API key or server is needed. The interface follows your Mac’s language: English, Turkish, German or Spanish. MIT licensed.
+The name comes from the Turkish *yol* (road) and *vakti* (time): time to hit the road.
 
-## Özellikler
+## Features
 
-- Menü çubuğunda güncel yol süresi
-- Bulunduğunuz konumdan ya da seçtiğiniz başka bir yerden ölçüm
-- İzleme günleri, saatleri ve ölçüm sıklığı (3-15 dakika)
-- Küçük ve orta boy masaüstü widget'ı
-- Liquid Glass arayüz
-- Türkçe, İngilizce, Almanca ve İspanyolca; Mac'inizin diline göre seçilir, diğer dillerde İngilizce açılır
+- Current travel time in the menu bar
+- Measures from your current location or any place you choose
+- Custom monitoring days, hours and frequency (every 3 to 15 minutes)
+- Small and medium desktop widgets
+- Liquid Glass interface
+- English, Turkish, German and Spanish; follows your Mac’s language and falls back to English
 
-Bildirim, süre **art arda iki ölçümde** eşiğin altında kalınca ve izleme aralığı başına **bir kez** gelir. Mac uykudayken ölçüm yapılmaz.
+You are notified once the travel time has been below the threshold for **two readings in a row**, and only **once per monitoring window**. Nothing is measured while your Mac is asleep.
 
-## Gereksinimler
+## Requirements
 
-- macOS 26 veya üzeri
-- Derlemek için Xcode 26 veya üzeri
+- macOS 26 or later
+- Xcode 26 or later to build
 
-## Kurulum
+## Installation
 
-Hazır paket yoktur; uygulamayı kaynaktan derlersiniz. Proje klasöründe:
+There is no prebuilt download; you build the app from source. In the project folder:
 
 ```bash
 xcodebuild -project Yolvakti.xcodeproj -scheme Yolvakti -configuration Release -derivedDataPath build build
 ```
 
-Ardından `build/Build/Products/Release/Yolvakti.app` dosyasını Uygulamalar klasörüne taşıyıp açın.
+Then move `build/Build/Products/Release/Yolvakti.app` to your Applications folder and open it.
 
-### Kendi imzanızla derlemek
+### Building with your own signature
 
-Varsayılan ayar, geliştirici hesabı gerektirmeyen yerel imzadır. Bu imzayla uygulama çalışır, **widget ise veri göstermez**; macOS ikisinin veri paylaşması için ekip imzası ister. Widget'ı kullanmak için proje klasöründe `Signing.local.xcconfig` adında bir dosya oluşturun:
+By default the app is signed locally, which needs no developer account. The app works this way, but **the widget shows no data**, because macOS requires a team signature for the two to share data. To use the widget, create a file named `Signing.local.xcconfig` in the project folder:
 
 ```
 CODE_SIGN_IDENTITY = Apple Development
-DEVELOPMENT_TEAM = EKIP_KIMLIGINIZ
-YOLVAKTI_BUNDLE_ID = com.ornek.yolvakti
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+YOLVAKTI_BUNDLE_ID = com.example.yolvakti
 YOLVAKTI_GROUP_ID = $(DEVELOPMENT_TEAM).$(YOLVAKTI_BUNDLE_ID)
 YOLVAKTI_ENTITLEMENTS = -Group
 ```
 
-Bu dosya `.gitignore` kapsamındadır, depoya girmez.
+This file is listed in `.gitignore` and never enters the repository.
 
-## Gizlilik
+## Privacy
 
-- Konumunuz sürekli izlenmez; yalnız ölçüm anında alınır ve kaydedilmez.
-- Süre hesabı için başlangıç ve hedef Apple Haritalar servisine gönderilir. Başka bir sunucu, analiz ya da reklam aracı yoktur.
-- Seçtiğiniz yerler, ayarlar ve son ölçüm yalnız Mac'inizde saklanır.
-- Uygulama App Sandbox içinde çalışır; istediği izinler ağ, konum ve bildirimdir.
+- Your location is not tracked; it is read only when measuring and is not saved.
+- The start and destination are sent to Apple Maps to calculate the travel time. There is no other server, analytics or advertising.
+- Your places, settings and last reading are stored only on your Mac.
+- The app runs in the App Sandbox and asks only for network, location and notification access.
 
-## Proje yapısı
+## Project structure
 
-| Klasör | İçerik |
+| Folder | Contents |
 |---|---|
-| `Yolvakti/` | Menü çubuğu uygulaması |
-| `YolvaktiWidget/` | Widget; ağa çıkmaz, son ölçümü gösterir |
-| `YolvaktiCore/` | Ölçüm, zamanlama ve uyarı kuralı |
-| `Config/` | Info.plist ve izin dosyaları |
-| `Tools/` | Logo ve simge üretici: `swift Tools/MakeIcons.swift` |
-| `docs/logo/` | iOS simgesi (1024 px) ve GitHub önizleme görseli |
+| `Yolvakti/` | Menu bar app |
+| `YolvaktiWidget/` | Widget; makes no network requests, shows the last reading |
+| `YolvaktiCore/` | Measuring, scheduling and the alert rule |
+| `Config/` | Info.plist and entitlement files |
+| `Tools/` | Logo and icon generator: `swift Tools/MakeIcons.swift` |
+| `docs/logo/` | iOS icon (1024 px) and GitHub preview image |
 
-`YolvaktiCore` içinde Google Routes desteği de bulunur, ama uygulamada kapalıdır. Açacaksanız API anahtarını koda ya da uygulama paketine koymayın.
+`YolvaktiCore` also contains Google Routes support, which is turned off in the app. If you enable it, do not put an API key in the code or the app bundle.
 
-## Dil eklemek
+## Adding a language
 
-Metinler `Yolvakti/` ve `YolvaktiWidget/` içindeki `.lproj` klasörlerindedir. Yeni bir dil için `en.lproj` klasörünü iki yerde de kopyalayıp çevirin, dil kodunu projenin `knownRegions` listesine ekleyin.
+Texts live in the `.lproj` folders inside `Yolvakti/` and `YolvaktiWidget/`. To add a language, copy the `en.lproj` folder in both places, translate the values, and add the language code to `knownRegions` in the project.
 
-## Testler
+## Tests
 
 ```bash
 cd YolvaktiCore && swift test
 ```
 
-`YOLVAKTI_LIVE=1` ortam değişkeniyle Apple'dan gerçek bir süre de alınır.
+Set the `YOLVAKTI_LIVE=1` environment variable to also fetch a real travel time from Apple.
 
-## Katkı
+## Contributing
 
-Hata bildirimi ve önerileriniz için issue, değişiklikleriniz için pull request açabilirsiniz. Ekran görüntüsü paylaşırken ev ya da iş adresinizin görünmediğinden emin olun. Güvenlik açıklarını herkese açık issue yerine deponun **Security** sekmesinden özel olarak bildirin.
+Open an issue for bugs and ideas, or a pull request for changes. When sharing screenshots, make sure your home or work address is not visible. Please report security vulnerabilities privately through the repository’s **Security** tab instead of a public issue.
 
-## Lisans
+## License
 
 [MIT](LICENSE)

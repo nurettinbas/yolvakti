@@ -21,18 +21,18 @@ public struct Destination: Codable, Equatable, Sendable {
 }
 
 public enum AlertRule: String, Codable, CaseIterable, Sendable {
-    /// Süre veren bütün kaynaklar eşiğin altında olmalı.
+    /// Every source that returned a time must be below the threshold.
     case all
-    /// Kaynaklardan birinin eşiğin altında olması yeterli.
+    /// One source below the threshold is enough.
     case any
 }
 
 public struct WatchSettings: Codable, Equatable, Sendable {
-    /// nil ise bulunulan konum kullanılır.
+    /// nil means the current location.
     public var origin: Destination?
     public var destination: Destination?
     public var thresholdMinutes = 35
-    /// Calendar.weekday değerleri (1 = Pazar).
+    /// Calendar.weekday values (1 = Sunday).
     public var weekdays: Set<Int> = [2, 3, 4, 5, 6]
     public var startMinute = 17 * 60
     public var endMinute = 20 * 60
@@ -42,7 +42,7 @@ public struct WatchSettings: Codable, Equatable, Sendable {
     public init() {}
 }
 
-/// Bir kaynağın tek ölçümü: ya dakika ya da hata nedeni.
+/// A single reading from one source: either minutes or the reason it failed.
 public struct Reading: Codable, Equatable, Sendable {
     public var minutes: Int?
     public var problem: String?
@@ -51,13 +51,13 @@ public struct Reading: Codable, Equatable, Sendable {
     public init(problem: String) { self.problem = problem }
 }
 
-/// Uygulamanın yazdığı, widget'ın okuduğu son durum.
+/// The latest state, written by the app and read by the widget.
 public struct Snapshot: Codable, Equatable, Sendable {
     public var destinationName: String
     public var thresholdMinutes: Int
     public var measuredAt: Date
     public var apple: Reading
-    /// Google anahtarı girilmemişse nil.
+    /// nil when there is no Google key.
     public var google: Reading?
 
     public init(destinationName: String, thresholdMinutes: Int, measuredAt: Date, apple: Reading, google: Reading?) {
@@ -79,14 +79,14 @@ public struct Snapshot: Codable, Equatable, Sendable {
         }
     }
 
-    /// Bugünkü ölçümde saat, eskilerde tarih ve saat.
+    /// Time only for today, date and time for older readings.
     public func measuredText(relativeTo now: Date = .now) -> String {
         Calendar.current.isDate(measuredAt, inSameDayAs: now)
             ? measuredAt.formatted(date: .omitted, time: .shortened)
             : measuredAt.formatted(.dateTime.day().month(.abbreviated).hour().minute())
     }
 
-    /// Kısa gösterim: kaynaklar farklıysa aralık ("34–38").
+    /// Short form; a range ("34–38") when sources differ.
     public var shortText: String? {
         guard let low = availableMinutes.min(), let high = availableMinutes.max() else { return nil }
         return low == high ? "\(low)" : "\(low)–\(high)"
