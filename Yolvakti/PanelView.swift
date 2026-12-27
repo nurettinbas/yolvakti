@@ -82,9 +82,10 @@ struct PanelView: View {
         let isOn = !model.settings.isPaused
         return Button { model.settings.isPaused.toggle() } label: {
             HStack(spacing: 10) {
-                Image(systemName: isOn ? "bell.fill" : "bell.slash.fill")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundStyle(isOn ? Color.selected : .white)
+                Image("Logo").resizable().interpolation(.high)
+                    .frame(width: 26, height: 26)
+                    .foregroundStyle(isOn ? Color.selected : .white.opacity(0.7))
+                    .accessibilityHidden(true)
                     .frame(width: 38, height: 38)
                     .background(isOn ? AnyShapeStyle(.white) : AnyShapeStyle(.white.opacity(0.18)), in: .circle)
                 VStack(alignment: .leading, spacing: 1) {
