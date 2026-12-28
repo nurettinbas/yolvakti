@@ -95,7 +95,7 @@ struct WidgetView: View {
             .font(.system(size: size, weight: .semibold, design: .rounded)).monospacedDigit()
             .lineLimit(1).minimumScaleFactor(0.6)
             .contentTransition(.numericText())
-            .foregroundStyle(entry.isStale ? Color.secondary : (reading.minutes ?? .max) < threshold ? .green : .primary)
+            .foregroundStyle(entry.isStale ? Color.secondary : (reading.minutes ?? .max) <= threshold ? .green : .primary)
     }
 }
 

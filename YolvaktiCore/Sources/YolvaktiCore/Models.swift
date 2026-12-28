@@ -21,9 +21,9 @@ public struct Destination: Codable, Equatable, Sendable {
 }
 
 public enum AlertRule: String, Codable, CaseIterable, Sendable {
-    /// Every source that returned a time must be below the threshold.
+    /// Every source that returned a time must be at or below the threshold.
     case all
-    /// One source below the threshold is enough.
+    /// One source at or below the threshold is enough.
     case any
 }
 
@@ -74,8 +74,8 @@ public struct Snapshot: Codable, Equatable, Sendable {
         let values = availableMinutes
         guard !values.isEmpty else { return false }
         return switch rule {
-        case .all: values.allSatisfy { $0 < thresholdMinutes }
-        case .any: values.contains { $0 < thresholdMinutes }
+        case .all: values.allSatisfy { $0 <= thresholdMinutes }
+        case .any: values.contains { $0 <= thresholdMinutes }
         }
     }
 

@@ -63,7 +63,7 @@ struct PanelView: View {
                         .contentTransition(.numericText()).animation(.snappy, value: minutes)
                     Text("min").font(.system(size: 15, weight: .medium)).foregroundStyle(.secondary)
                 }
-                .foregroundStyle(minutes < model.settings.thresholdMinutes ? Color.green : .primary)
+                .foregroundStyle(minutes <= model.settings.thresholdMinutes ? Color.green : .primary)
             } else {
                 Text(model.snapshot?.apple.problem ?? String(localized: "Not checked yet")).font(.system(size: 13)).foregroundStyle(.secondary)
             }
@@ -118,7 +118,7 @@ struct PanelView: View {
                 Text("\(minutes) min").font(.system(size: 13)).monospacedDigit().foregroundStyle(.secondary)
             }
             Slider(value: Binding { Double(model.settings.thresholdMinutes) } set: { value in
-                let rounded = Int((value / 5).rounded()) * 5
+                let rounded = Int(value.rounded())
                 if rounded != model.settings.thresholdMinutes { model.settings.thresholdMinutes = rounded }
             }, in: 5...Double(max(120, minutes))) {
                 Text("Alert threshold")

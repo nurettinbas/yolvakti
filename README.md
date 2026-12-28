@@ -15,7 +15,7 @@
   <img src="docs/settings.png" width="324" alt="Yolvakti settings: route, days and hours">
 </p>
 
-Choose where you are going and how short the drive should be before you leave. Yolvakti watches the traffic for you and sends a notification when the travel time drops below your threshold.
+Choose where you are going and how short the drive should be before you leave. Yolvakti watches the traffic for you and sends a notification when the travel time drops to your threshold or below.
 
 The name comes from the Turkish *yol* (road) and *vakti* (time): time to hit the road.
 
@@ -28,7 +28,7 @@ The name comes from the Turkish *yol* (road) and *vakti* (time): time to hit the
 - Liquid Glass interface
 - English, Turkish, German and Spanish; follows your Mac’s language and falls back to English
 
-You are notified once the travel time has been below the threshold for **two readings in a row**, and only **once per monitoring window**. Nothing is measured while your Mac is asleep.
+You are notified once the travel time has been at or below the threshold for **two readings in a row**, and only **once per monitoring window**. Nothing is measured while your Mac is asleep.
 
 ## Requirements
 

@@ -63,8 +63,11 @@ func snapshot(_ apple: Int?, _ google: Int?) -> Snapshot {
 @Suite struct AlertTests {
     @Test func rules() {
         #expect(snapshot(34, 34).meets(.all))
-        #expect(!snapshot(34, 35).meets(.all)) // equal to the threshold, not below
+        #expect(snapshot(34, 35).meets(.all)) // equal to the threshold counts
+        #expect(!snapshot(34, 36).meets(.all))
         #expect(snapshot(34, 40).meets(.any))
+        #expect(snapshot(35, 40).meets(.any))
+        #expect(!snapshot(36, 40).meets(.any))
         #expect(snapshot(34, nil).meets(.all)) // a failing source does not block
         #expect(!snapshot(nil, nil).meets(.any))
     }
