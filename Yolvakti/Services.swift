@@ -1,5 +1,6 @@
 import CoreLocation
 import Foundation
+import MapKit
 import UserNotifications
 import YolvaktiCore
 
@@ -71,7 +72,29 @@ final class LocationService: NSObject, CLLocationManagerDelegate {
 
 // MARK: Notification
 
+/// The measured route, carried inside the notification so that a click opens the route the alert was about,
+/// even if the settings have changed since.
+nonisolated struct AlertRoute: Codable, Sendable {
+    /// nil means the current location.
+    var origin: Destination?
+    var destination: Destination
+
+    @MainActor func openInMaps() {
+        let source = origin.map(Self.mapItem) ?? .forCurrentLocation()
+        MKMapItem.openMaps(with: [source, Self.mapItem(destination)],
+                           launchOptions: [MKLaunchOptionsDirectionsModeKey: MKLaunchOptionsDirectionsModeDriving])
+    }
+
+    @MainActor private static func mapItem(_ place: Destination) -> MKMapItem {
+        let item = MKMapItem(location: place.coordinate.location, address: nil)
+        item.name = place.name
+        return item
+    }
+}
+
 final class Notifier: NSObject, UNUserNotificationCenterDelegate {
+    nonisolated private static let routeKey = "route"
+
     override init() {
         super.init()
         UNUserNotificationCenter.current().delegate = self
@@ -81,7 +104,7 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         Task { _ = try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) }
     }
 
-    func send(_ snapshot: Snapshot) {
+    func send(_ snapshot: Snapshot, route: AlertRoute) {
         let content = UNMutableNotificationContent()
         content.title = String(localized: "A good moment to leave")
         var parts: [String] = []
@@ -89,10 +112,20 @@ final class Notifier: NSObject, UNUserNotificationCenterDelegate {
         if let minutes = snapshot.google?.minutes { parts.append("Google " + String(localized: "\(minutes) min")) }
         content.body = "\(snapshot.destinationName): \(parts.joined(separator: " · "))"
         content.sound = .default
+        if let data = try? JSONEncoder().encode(route) { content.userInfo = [Self.routeKey: data] }
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "good-moment", content: content, trigger: nil))
     }
 
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list, .sound]
+    }
+
+    /// Clicking the notification opens driving directions in Apple Maps.
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        guard response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+              let data = response.notification.request.content.userInfo[Self.routeKey] as? Data,
+              let route = try? JSONDecoder().decode(AlertRoute.self, from: data)
+        else { return }
+        await route.openInMaps()
     }
 }

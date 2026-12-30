@@ -162,7 +162,9 @@ final class AppModel {
         WidgetCenter.shared.reloadAllTimelines()
 
         guard let window else { return }
-        if register(new.meets(settings.rule) && !settings.hasArrived(at: origin), window: window) { notifier.send(new) }
+        if register(new.meets(settings.rule) && !settings.hasArrived(at: origin), window: window) {
+            notifier.send(new, route: AlertRoute(origin: chosenOrigin, destination: destination))
+        }
     }
 
     @discardableResult

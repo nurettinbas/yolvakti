@@ -23,6 +23,7 @@ The name comes from the Turkish *yol* (road) and *vakti* (time): time to hit the
 
 - Current travel time in the menu bar
 - Measures from your current location or any place you choose
+- Click the notification to open the driving route in Apple Maps
 - Custom monitoring days, hours and frequency (every 3 to 15 minutes)
 - Small and medium desktop widgets
 - Liquid Glass interface
